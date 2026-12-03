@@ -21,7 +21,7 @@
 <% if @game.winner || @game.draw? %>
   <turbo-stream action="replace" target="board">
     <template>
-      <%= render partial: "board", locals: { game: @game, disabled: true } %>
+      <%= render partial: "board", formats: [:html], locals: { game: @game, disabled: true } %>
     </template>
   </turbo-stream>
 

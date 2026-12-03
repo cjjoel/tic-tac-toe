@@ -1,5 +1,3 @@
-[![CircleCI](https://dl.circleci.com/status-badge/img/gh/cjjoel/tic-tac-toe/tree/main.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/gh/cjjoel/tic-tac-toe/tree/main)
-
 # Tic Tac Toe
 This project implements an unbeatable single-player Tic Tac Toe game using minimax algorithm. It was developed as a learning exercise, specifically to explore the capabilities of [Turbo](https://turbo.hotwired.dev/).
 

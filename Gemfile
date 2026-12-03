@@ -3,16 +3,16 @@
 source "https://rubygems.org"
 git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 
-ruby "3.2.2"
+ruby file: ".ruby-version"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
-gem "rails", "~> 7.0.8"
+gem "rails", "8.1.4.1"
 
 # The original asset pipeline for Rails [https://github.com/rails/sprockets-rails]
 gem "sprockets-rails"
 
 # Use the Puma web server [https://github.com/puma/puma]
-gem "puma", "~> 5.0"
+gem "puma", "~> 7.2"
 
 # Use JavaScript with ESM import maps [https://github.com/rails/importmap-rails]
 gem "importmap-rails"
@@ -44,12 +44,18 @@ gem "tzinfo-data", platforms: %i[ mingw mswin x64_mingw jruby ]
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 
+# The locked JSON and Rake versions require OpenStruct, a bundled gem in Ruby 4.
+gem "ostruct", require: false
+
 # Use Sass to process CSS
 # gem "sassc-rails"
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri mingw x64_mingw ]
+
+  # The locked RuboCop version requires Benchmark, a bundled gem in Ruby 4.
+  gem "benchmark", require: false
 
   # For code formatting and linting
   gem "rubocop", require: false
@@ -71,6 +77,7 @@ group :development do
 
   # Step-by-step debugging and stack navigation in Pry
   gem "pry-byebug"
+  gem "readline", require: false
 end
 
 group :test do
