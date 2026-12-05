@@ -1,5 +1,7 @@
+import { chooseComputerMove } from "./computer-move";
+
 type Mark = "X" | "O";
-type Cell = Mark | null;
+export type Cell = Mark | null;
 
 export interface Game {
   player: Mark;
@@ -23,9 +25,8 @@ export function result(board: Cell[]): string {
 }
 
 function playComputer(game: Game) {
-  const empty = game.board.flatMap((cell, index) => cell === null ? [index] : []);
-  const position = empty[Math.floor(Math.random() * empty.length)];
-  game.board[position] = game.player === "X" ? "O" : "X";
+  const position = chooseComputerMove(game.board);
+  if (position !== undefined) game.board[position] = game.player === "X" ? "O" : "X";
 }
 
 export function createGame(player: Mark, computerStarts: boolean): Game {
