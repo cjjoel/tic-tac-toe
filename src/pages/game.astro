@@ -3,14 +3,26 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout>
-  <div id="board" role="group" aria-label="Tic Tac Toe board" class="grid w-full max-w-[15.5rem] grid-cols-3 gap-0.5 border-2 border-black bg-black">
+  <div
+    id="board"
+    role="group"
+    aria-label="Tic Tac Toe board"
+    class="grid w-full max-w-62 grid-cols-3 gap-0.5 border-2 border-black bg-black"
+  >
     {Array.from({ length: 9 }, (_, index) => (
-      <button type="button" disabled aria-label={`Square ${index + 1}, empty`} class="aspect-square min-w-0 bg-white text-4xl focus-visible:z-10"></button>
+      <button
+        type="button"
+        disabled
+        aria-label={`Square ${index + 1}, empty`}
+        class="aspect-square min-w-0 bg-white text-4xl focus-visible:z-10"
+      ></button>
     ))}
   </div>
   <div class="pt-6 text-center text-2xl">
     <span id="result" role="status"></span>
-    <a id="replay" href="/" class="underline" hidden>Try again.</a>
+    <a id="replay" href="/" class="underline" hidden>
+      Try again.
+    </a>
   </div>
 </BaseLayout>
 
@@ -28,7 +40,10 @@ import BaseLayout from "../layouts/BaseLayout.astro";
       const mark = match.board[index];
       square.textContent = mark ?? "";
       square.disabled = mark !== null || Boolean(outcome);
-      square.setAttribute("aria-label", `Square ${index + 1}, ${mark ?? "empty"}`);
+      square.setAttribute(
+        "aria-label",
+        `Square ${index + 1}, ${mark ?? "empty"}`,
+      );
     });
     message.textContent = outcome;
     replay.hidden = !outcome;

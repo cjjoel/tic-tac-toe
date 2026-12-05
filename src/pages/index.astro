@@ -3,20 +3,46 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout>
-  <form id="setup" action="/game" class="w-full rounded-md border border-gray-200 p-4 shadow-md sm:w-2/3 lg:w-1/3">
-    <label for="turn" class="block text-sm font-medium text-gray-700">Who plays first?</label>
-    <select id="turn" name="turn" class="mb-8 block w-full rounded-md border border-gray-500 bg-white px-3 py-2 shadow-sm">
+  <form
+    id="setup"
+    action="/game"
+    class="w-full rounded-md border border-gray-200 p-4 shadow-md sm:w-2/3 lg:w-1/3"
+  >
+    <label for="turn" class="block text-sm font-medium text-gray-700">
+      Who plays first?
+    </label>
+    <select
+      id="turn"
+      name="turn"
+      class="mb-8 block w-full rounded-md border border-gray-500 bg-white px-3 py-2 shadow-sm"
+    >
       <option value="player">I start first</option>
       <option value="computer">Opponent starts first</option>
     </select>
-    <label for="player" class="block text-sm font-medium text-gray-700">Choose your character</label>
-    <select id="player" name="player" class="mb-8 block w-full rounded-md border border-gray-500 bg-white px-3 py-2 shadow-sm">
+    <label for="player" class="block text-sm font-medium text-gray-700">
+      Choose your character
+    </label>
+    <select
+      id="player"
+      name="player"
+      class="mb-8 block w-full rounded-md border border-gray-500 bg-white px-3 py-2 shadow-sm"
+    >
       <option>X</option>
       <option>O</option>
     </select>
     <div class="flex flex-wrap gap-1">
-      <button type="submit" class="w-20 rounded-md border border-gray-200 bg-[#4f46e5] py-2 text-white shadow-sm">Play</button>
-      <button type="reset" class="w-20 rounded-md border border-gray-200 py-2 shadow-sm">Reset</button>
+      <button
+        type="submit"
+        class="w-20 rounded-md border border-gray-200 bg-[#4f46e5] py-2 text-white shadow-sm"
+      >
+        Play
+      </button>
+      <button
+        type="reset"
+        class="w-20 rounded-md border border-gray-200 py-2 shadow-sm"
+      >
+        Reset
+      </button>
     </div>
   </form>
 </BaseLayout>
@@ -25,7 +51,9 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   import { createGame, saveGame, storageKey } from "../lib/game";
 
   const form = document.querySelector<HTMLFormElement>("#setup")!;
-  window.addEventListener("pageshow", () => sessionStorage.removeItem(storageKey));
+  window.addEventListener("pageshow", () =>
+    sessionStorage.removeItem(storageKey),
+  );
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const choices = new FormData(form);

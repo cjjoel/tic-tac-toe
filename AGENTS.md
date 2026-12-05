@@ -8,6 +8,12 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
+### Linting and formatting
+
+- `npm run lint` checks for code issues with ESLint.
+- `npm run format:check` checks formatting without editing files.
+- `npm run format` applies ESLint autofixes, then formats files with Prettier.
+
 ## Documentation
 
 Full documentation: https://docs.astro.build
