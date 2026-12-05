@@ -1,0 +1,55 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout>
+  <div id="board" role="group" aria-label="Tic Tac Toe board" class="grid w-full max-w-[15.5rem] grid-cols-3 gap-0.5 border-2 border-black bg-black">
+    {Array.from({ length: 9 }, (_, index) => (
+      <button type="button" disabled aria-label={`Square ${index + 1}, empty`} class="aspect-square min-w-0 bg-white text-4xl focus-visible:z-10"></button>
+    ))}
+  </div>
+  <div class="pt-6 text-center text-2xl">
+    <span id="result" role="status"></span>
+    <a id="replay" href="/" class="underline" hidden>Try again.</a>
+  </div>
+</BaseLayout>
+
+<script>
+  import { loadGame, playTurn, result, saveGame, type Game } from "../lib/game";
+
+  const squares = document.querySelectorAll<HTMLButtonElement>("#board button");
+  const message = document.querySelector<HTMLElement>("#result")!;
+  const replay = document.querySelector<HTMLAnchorElement>("#replay")!;
+  let game: Game | null;
+
+  function render(match: Game) {
+    const outcome = result(match.board);
+    squares.forEach((square, index) => {
+      const mark = match.board[index];
+      square.textContent = mark ?? "";
+      square.disabled = mark !== null || Boolean(outcome);
+      square.setAttribute("aria-label", `Square ${index + 1}, ${mark ?? "empty"}`);
+    });
+    message.textContent = outcome;
+    replay.hidden = !outcome;
+  }
+
+  function restore() {
+    game = loadGame();
+    if (game) render(game);
+    else window.location.replace("/");
+  }
+
+  squares.forEach((square, index) => {
+    square.addEventListener("click", () => {
+      if (!game) return;
+      playTurn(game, index);
+      saveGame(game);
+      render(game);
+    });
+  });
+  restore();
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) restore();
+  });
+</script>
