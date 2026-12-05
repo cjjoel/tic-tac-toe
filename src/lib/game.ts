@@ -1,4 +1,4 @@
-import { type Cell, type Mark, winner } from "./board";
+import { type Cell, type Mark, isFull, opponent, winner } from "./board";
 import { chooseComputerMove } from "./computer-move";
 
 export interface Game {
@@ -11,11 +11,11 @@ export const storageKey = "tic-tac-toe.match";
 export function result(board: Cell[]): string {
   const won = winner(board);
   if (won) return `${won} wins!`;
-  return board.includes(null) ? "" : "Draw!";
+  return isFull(board) ? "Draw!" : "";
 }
 
 function playComputer(game: Game) {
-  const computer = game.player === "X" ? "O" : "X";
+  const computer = opponent(game.player);
   const position = chooseComputerMove(game.board, computer);
   if (position !== undefined) game.board[position] = computer;
 }

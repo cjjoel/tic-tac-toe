@@ -1,7 +1,7 @@
 export type Mark = "X" | "O";
 export type Cell = Mark | null;
 
-export const winningLines = [
+const winningLines = [
   [0, 1, 2],
   [3, 4, 5],
   [6, 7, 8],
@@ -18,4 +18,12 @@ export function winner(board: readonly Cell[]): Mark | undefined {
     if (mark && mark === board[b] && mark === board[c]) return mark;
   }
   return undefined;
+}
+
+export function isFull(board: readonly Cell[]): boolean {
+  return !board.includes(null);
+}
+
+export function opponent(mark: Mark): Mark {
+  return mark === "X" ? "O" : "X";
 }
