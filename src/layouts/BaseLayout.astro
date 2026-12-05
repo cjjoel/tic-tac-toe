@@ -1,0 +1,22 @@
+---
+import "../styles/global.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tic Tac Toe</title>
+  </head>
+  <body>
+    <header class="flex h-20 items-center justify-center bg-[#4338ca] text-white">
+      <h1 class="text-3xl">
+        <a href={import.meta.env.BASE_URL}>Tic Tac Toe</a>
+      </h1>
+    </header>
+    <main class="container mx-auto mt-12 flex flex-col items-center px-5 sm:mt-28">
+      <slot />
+    </main>
+  </body>
+</html>
