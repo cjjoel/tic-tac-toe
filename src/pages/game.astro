@@ -20,7 +20,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   </div>
   <div class="pt-6 text-center text-2xl">
     <span id="result" role="status"></span>
-    <a id="replay" href="/" class="underline" hidden>
+    <a id="replay" href={import.meta.env.BASE_URL} class="underline" hidden>
       Try again.
     </a>
   </div>
@@ -52,7 +52,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   function restore() {
     game = loadGame();
     if (game) render(game);
-    else window.location.replace("/");
+    else window.location.replace(import.meta.env.BASE_URL);
   }
 
   squares.forEach((square, index) => {
