@@ -1,7 +1,5 @@
+import { type Cell, type Mark, winner } from "./board";
 import { chooseComputerMove } from "./computer-move";
-
-type Mark = "X" | "O";
-export type Cell = Mark | null;
 
 export interface Game {
   player: Mark;
@@ -9,30 +7,17 @@ export interface Game {
 }
 
 export const storageKey = "tic-tac-toe.match";
-const winningLines = [
-  [0, 1, 2],
-  [3, 4, 5],
-  [6, 7, 8],
-  [0, 3, 6],
-  [1, 4, 7],
-  [2, 5, 8],
-  [0, 4, 8],
-  [2, 4, 6],
-];
 
 export function result(board: Cell[]): string {
-  for (const [a, b, c] of winningLines) {
-    if (board[a] && board[a] === board[b] && board[a] === board[c]) {
-      return `${board[a]} wins!`;
-    }
-  }
+  const won = winner(board);
+  if (won) return `${won} wins!`;
   return board.includes(null) ? "" : "Draw!";
 }
 
 function playComputer(game: Game) {
-  const position = chooseComputerMove(game.board);
-  if (position !== undefined)
-    game.board[position] = game.player === "X" ? "O" : "X";
+  const computer = game.player === "X" ? "O" : "X";
+  const position = chooseComputerMove(game.board, computer);
+  if (position !== undefined) game.board[position] = computer;
 }
 
 export function createGame(player: Mark, computerStarts: boolean): Game {
