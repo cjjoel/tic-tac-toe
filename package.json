@@ -14,7 +14,9 @@
     "format": "eslint . --fix && prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "check": "astro check"
+    "check": "astro check",
+    "build:wasm": "cd computer-move-wasm && cargo build --release --target wasm32-unknown-unknown",
+    "bench": "npm run build:wasm && vitest bench --run --reporter=verbose"
   },
   "dependencies": {
     "astro": "^7.4.14"
@@ -23,6 +25,7 @@
     "@astrojs/check": "^0.9.12",
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.20.7",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
     "eslint-plugin-better-tailwindcss": "^4.11.0",

@@ -24,3 +24,6 @@ pnpm-debug.log*
 .idea/
 PRODUCT.md
 .impeccable
+
+# rust build output
+computer-move-wasm/target/
