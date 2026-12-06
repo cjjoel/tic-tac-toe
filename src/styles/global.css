@@ -24,10 +24,6 @@
     U+2215, U+FEFF, U+FFFD;
 }
 
-@view-transition {
-  navigation: auto;
-}
-
 /* ---------- world ---------- */
 
 :root {
@@ -280,7 +276,6 @@ html {
   grid-template-rows: repeat(3, minmax(0, 1fr));
   width: var(--board);
   height: var(--board);
-  view-transition-name: board;
   transition: box-shadow 0.8s ease;
 }
 
@@ -458,9 +453,5 @@ html {
 
   .sky .twinkle {
     animation: none !important;
-  }
-
-  @view-transition {
-    navigation: none;
   }
 }
