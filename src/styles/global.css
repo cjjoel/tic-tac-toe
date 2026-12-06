@@ -89,6 +89,22 @@ html {
   height: calc(var(--w) * 0.625);
 }
 
+/* Some stars fade in and out, each on its own beat. */
+.sky .twinkle {
+  animation: twinkle var(--duration) ease-in-out var(--delay) infinite alternate;
+}
+
+/* Twinkling stars swing from full brightness to almost nothing, so even the
+   smallest dots visibly blink. */
+@keyframes twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.05;
+  }
+}
+
 /* ---------- stage: the panel and board, centred ---------- */
 
 .stage {
@@ -438,6 +454,10 @@ html {
 
   .setup {
     translate: none !important;
+  }
+
+  .sky .twinkle {
+    animation: none !important;
   }
 
   @view-transition {

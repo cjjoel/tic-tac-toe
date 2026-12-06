@@ -1,17 +1,22 @@
 ---
 // The night scene behind every page: a violet sky with stars, a crescent
-// moon, a distant ridge and a hill. It's a static SVG built at render time,
-// so the browser paints it once and never redraws it.
+// moon, a distant ridge and a hill. It's an SVG built at render time; the
+// only motion is a CSS twinkle on some of the stars.
 
 const W = 360;
 const H = 225;
 const horizon = 176;
 
-let seed = 11;
-const rand = () => {
-  seed = (seed * 16807) % 2147483647;
-  return (seed - 1) / 2147483646;
-};
+function seeded(seed: number) {
+  return () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+}
+
+const rand = seeded(11);
+// Twinkle timing has its own sequence so the star layout stays put.
+const randTwinkle = seeded(29);
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
@@ -45,7 +50,11 @@ const stars = Array.from({ length: 140 }, () => {
   const y = round(rand() * 150);
   const brightness = 0.35 + rand() * 0.6;
   const big = rand() > 0.94;
-  return { x, y, brightness, big };
+  const twinkle =
+    randTwinkle() < 0.25
+      ? `--duration: ${round(1.5 + randTwinkle() * 2.5)}s; --delay: -${round(randTwinkle() * 4)}s`
+      : undefined;
+  return { x, y, brightness, big, twinkle };
 });
 
 const moon = { x: 300, y: 40, r: 13 };
@@ -111,14 +120,18 @@ const moon = { x: 300, y: 40, r: 13 };
           r="2.2"
           fill="url(#star-glow)"
           opacity={star.brightness}
+          class:list={{ twinkle: star.twinkle }}
+          style={star.twinkle}
         />
       ) : (
         <circle
           cx={star.x}
           cy={star.y}
-          r="0.45"
+          r={star.twinkle ? "0.6" : "0.45"}
           fill="#fbeaff"
           opacity={star.brightness}
+          class:list={{ twinkle: star.twinkle }}
+          style={star.twinkle}
         />
       ),
     )}
