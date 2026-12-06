@@ -1,1 +1,498 @@
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+  src: url("../assets/fonts/nunito-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+  src: url("../assets/fonts/nunito-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+/* ---------- world ---------- */
+
+:root {
+  color-scheme: dark;
+  --night: #0b0a2e;
+  --ground: #120f33;
+  --ink: #fbeaff;
+  --ink-soft: #d9c2ee;
+  --blossom: #f6c9e6;
+  --blossom-ink: #1b1040;
+  --mark-x: #ffd6f0;
+  --mark-x-glow: #f08cc0;
+  --mark-o: #9fe1ff;
+  --mark-o-glow: #6fc4ff;
+  --glass: rgb(18 12 50 / 0.58);
+  --well: rgb(8 5 30 / 0.55);
+  --edge: rgb(240 170 220 / 0.3);
+  --rule: rgb(240 200 240 / 0.45);
+  --drop: 0 30px 60px rgb(0 0 0 / 0.35);
+  --radius: 14px;
+
+  /* The scene is a 16:10 stage that covers the viewport. Its box drives
+     where the panel and board sit, so they stay put relative to the tree. */
+  --sw: max(100vw, 160dvh);
+  --sh: calc(var(--sw) * 0.625);
+  --sx: calc((100vw - var(--sw)) / 2);
+  --sy: calc((100dvh - var(--sh)) / 2);
+  --board: clamp(280px, calc(var(--sw) * 0.25), 440px);
+}
+
+/* Portrait: the tree crops into the top and the panel sits below it. */
+@media (max-aspect-ratio: 11/10) {
+  :root {
+    --sw: min(220vw, 130dvh);
+    --sx: calc(40vw - var(--sw) * 0.278);
+    --sy: calc(var(--sh) * -0.2);
+    --board: min(calc(100vw - 48px), 400px);
+  }
+}
+
+html {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: Nunito, ui-rounded, system-ui, sans-serif;
+  font-weight: 700;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--blossom);
+  color: var(--blossom-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--blossom);
+  outline-offset: 3px;
+}
+
+/* ---------- scene ---------- */
+
+.scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* Below the canvas (portrait), the hill's ground keeps going. */
+  background: var(--ground-tile, none) repeat-y var(--sx) var(--sy) / var(--sw)
+    calc(var(--sw) * 0.125);
+  image-rendering: pixelated;
+}
+
+.scene canvas {
+  position: absolute;
+  left: var(--sx);
+  top: var(--sy);
+  width: var(--sw);
+  height: var(--sh);
+  image-rendering: pixelated;
+}
+
+.scene #glow {
+  filter: blur(calc(var(--sw) * 0.018)) saturate(1.2);
+  opacity: 0.4;
+  mix-blend-mode: screen;
+}
+
+/* Reduced motion: reactions are a brief brightening instead of movement. */
+.scene #glow.react {
+  animation: brighten 1.2s ease-out;
+}
+
+@keyframes brighten {
+  30% {
+    opacity: 0.75;
+  }
+}
+
+/* ---------- stage: where the panel and board sit ---------- */
+
+.stage {
+  position: absolute;
+  left: calc(var(--sx) + var(--sw) * 0.5556);
+  top: calc(var(--sy) + var(--sh) * 0.2667);
+  display: grid;
+  padding-bottom: 40px;
+}
+
+@media (max-aspect-ratio: 11/10) {
+  .stage {
+    position: relative;
+    left: auto;
+    top: auto;
+    justify-items: center;
+    padding: calc(var(--sy) + var(--sh) * 0.78) 24px 40px;
+  }
+}
+
+.stage > * {
+  grid-area: 1 / 1;
+}
+
+.glass {
+  border-radius: var(--radius);
+  background: var(--glass);
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 0 0 2px var(--edge),
+    var(--drop);
+}
+
+/* ---------- setup panel ---------- */
+
+.setup {
+  width: min(calc(var(--board) + 20px), calc(100vw - 48px));
+  padding: 34px 32px 30px;
+  transition:
+    opacity 0.45s ease,
+    translate 0.45s ease;
+}
+
+@media (max-width: 380px) {
+  .setup {
+    padding-inline: 22px;
+  }
+}
+
+.setup fieldset {
+  min-width: 0;
+  margin-bottom: 28px;
+}
+
+.setup legend {
+  margin-bottom: 12px;
+  font-size: 17px;
+}
+
+.tiles {
+  display: flex;
+  gap: 14px;
+}
+
+.tile {
+  position: relative;
+  flex: 1;
+  height: 110px;
+  border-radius: var(--radius);
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px rgb(240 200 240 / 0.18);
+  cursor: pointer;
+  opacity: 0.6;
+  transition:
+    box-shadow 0.3s,
+    opacity 0.3s;
+}
+
+.tile:hover {
+  opacity: 0.85;
+}
+
+.tile:has(:checked) {
+  opacity: 1;
+  box-shadow:
+    inset 0 0 0 2px var(--blossom),
+    0 0 24px rgb(240 140 200 / 0.35);
+}
+
+.tile:has(:focus-visible),
+.switch label:has(:focus-visible) {
+  outline: 2px solid var(--blossom);
+  outline-offset: 3px;
+}
+
+/* An SVG is a replaced element, so insets alone don't size it: give it an
+   explicit height and centre it with auto margins. */
+.tile svg {
+  position: absolute;
+  inset: 0;
+  height: 56%;
+  margin: auto;
+  overflow: visible;
+}
+
+.switch {
+  display: flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px rgb(240 200 240 / 0.18);
+}
+
+.switch label {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 48px;
+  padding: 10px 8px;
+  border-radius: 9px;
+  color: var(--ink-soft);
+  font-size: 16px;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  cursor: pointer;
+  transition:
+    background 0.3s,
+    color 0.3s;
+}
+
+.switch label:hover {
+  color: var(--ink);
+}
+
+.switch label:has(:checked) {
+  background: var(--blossom);
+  color: var(--blossom-ink);
+}
+
+.play {
+  width: 100%;
+  border-radius: 999px;
+  padding: 14px;
+  background: var(--blossom);
+  color: var(--blossom-ink);
+  font-size: 18px;
+  font-weight: 800;
+  box-shadow: 0 6px 28px rgb(240 140 200 / 0.4);
+  cursor: pointer;
+  transition:
+    box-shadow 0.3s,
+    background 0.3s;
+}
+
+.play:hover {
+  background: #fbdcef;
+  box-shadow: 0 6px 36px rgb(240 140 200 / 0.6);
+}
+
+/* On Play the panel fades and the empty board appears in its place. */
+.leaving .setup {
+  opacity: 0;
+  translate: 0 8px;
+  pointer-events: none;
+}
+
+.stage > .board[aria-hidden] {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease 0.15s;
+}
+
+.leaving > .board[aria-hidden] {
+  opacity: 1;
+}
+
+/* ---------- board ---------- */
+
+.board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  width: var(--board);
+  height: var(--board);
+  view-transition-name: board;
+  transition: box-shadow 0.8s ease;
+}
+
+.cell {
+  position: relative;
+  border-radius: 10px;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+
+.cell:nth-child(-n + 6)::after,
+.cell:not(:nth-child(3n))::before {
+  content: "";
+  position: absolute;
+  border-radius: 2px;
+  background: var(--rule);
+}
+
+.cell:nth-child(-n + 6)::after {
+  left: 12%;
+  right: 12%;
+  bottom: -1px;
+  height: 2px;
+}
+
+.cell:not(:nth-child(3n))::before {
+  top: 12%;
+  bottom: 12%;
+  right: -1px;
+  width: 2px;
+}
+
+.cell:focus-visible {
+  outline-offset: -8px;
+}
+
+/* Empty cells glow softly on hover and focus during the player's turn. */
+.board:not(.busy, .over) .cell[aria-disabled="false"] {
+  cursor: pointer;
+}
+
+.board:not(.busy, .over)
+  .cell[aria-disabled="false"]:is(:hover, :focus-visible) {
+  background: rgb(246 201 230 / 0.07);
+  box-shadow: inset 0 0 28px rgb(240 140 200 / 0.22);
+}
+
+.cell svg {
+  position: absolute;
+  inset: 16.5%;
+  overflow: visible;
+  transition: opacity 0.8s ease;
+}
+
+.mark {
+  fill: none;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.mark-x {
+  stroke: var(--mark-x);
+  filter: drop-shadow(0 0 6px var(--mark-x-glow));
+}
+
+.mark-o {
+  stroke: var(--mark-o);
+  filter: drop-shadow(0 0 6px var(--mark-o-glow));
+}
+
+/* Marks draw themselves as they're placed. */
+.draw .mark {
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.1;
+  animation: draw 0.45s ease-out forwards;
+}
+
+.draw .mark + .mark {
+  animation-delay: 0.18s;
+}
+
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* End of round: marks dim, the edge glows, a win is struck through. */
+.board.over {
+  box-shadow:
+    0 0 0 2px rgb(240 170 220 / 0.55),
+    0 0 40px rgb(240 140 200 / 0.25),
+    var(--drop);
+}
+
+.board.over[data-winner="X"] {
+  box-shadow:
+    0 0 0 2px rgb(255 214 240 / 0.7),
+    0 0 44px rgb(240 140 192 / 0.35),
+    var(--drop);
+}
+
+.board.over[data-winner="O"] {
+  box-shadow:
+    0 0 0 2px rgb(159 225 255 / 0.65),
+    0 0 44px rgb(111 196 255 / 0.3),
+    var(--drop);
+}
+
+.board.over .cell svg {
+  opacity: 0.35;
+}
+
+.strike {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.strike line {
+  stroke-width: 0.09;
+  stroke-dasharray: 1 2;
+  stroke-dashoffset: 1.1;
+  animation: draw 0.6s ease-out 0.3s forwards;
+}
+
+.restart {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.restart:focus-visible {
+  outline-offset: 4px;
+}
+
+.hint {
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgb(18 12 50 / 0.72);
+  color: var(--ink);
+  font-size: 20px;
+  box-shadow: 0 0 0 2px var(--edge);
+  opacity: 0;
+  translate: 0 calc(50% + 6px);
+  transition:
+    opacity 0.8s ease,
+    translate 0.8s ease;
+}
+
+.restart.idle .hint {
+  opacity: 1;
+  translate: 0 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.15s !important;
+    transition-delay: 0s !important;
+  }
+
+  .scene #glow.react {
+    animation-duration: 1.2s !important;
+  }
+
+  .setup {
+    translate: none !important;
+  }
+
+  @view-transition {
+    navigation: none;
+  }
+}

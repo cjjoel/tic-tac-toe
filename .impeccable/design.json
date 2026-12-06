@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T00:00:00Z",
+  "title": "Design System: Tic Tac Toe",
+  "extensions": {
+    "colorMeta": {
+      "night": { "role": "neutral", "displayName": "Night", "tonalRamp": ["#0b0a2e", "#120f3c", "#1c164d", "#2a1d5e", "#3d2670", "#56327f", "#7a4592", "#a070b8"] },
+      "ground": { "role": "neutral", "displayName": "Hill Ground", "tonalRamp": ["#08061f", "#120f33", "#1e1848", "#2a2160", "#3a2a78", "#5a3f96", "#8070b8", "#c0b4e0"] },
+      "ink": { "role": "neutral", "displayName": "Moon Ink", "tonalRamp": ["#3a2a50", "#5a4878", "#806aa0", "#a690c4", "#c8b0e0", "#d9c2ee", "#ecdcf8", "#fbeaff"] },
+      "ink-soft": { "role": "neutral", "displayName": "Lilac Ink", "tonalRamp": ["#2e2040", "#4a3866", "#6a5490", "#8c74b4", "#b49ad6", "#d9c2ee", "#e8d8f6", "#f6eefc"] },
+      "blossom": { "role": "primary", "displayName": "Blossom Pink", "tonalRamp": ["#3a1450", "#561d68", "#76287c", "#963690", "#b84d9c", "#d462a8", "#f08cc0", "#f6c9e6"] },
+      "blossom-hover": { "role": "primary", "displayName": "Pale Blossom", "tonalRamp": ["#76287c", "#963690", "#b84d9c", "#d462a8", "#f08cc0", "#f6c9e6", "#fbdcef", "#fff0f8"] },
+      "blossom-ink": { "role": "primary", "displayName": "Blossom Ink", "tonalRamp": ["#0d0820", "#1b1040", "#2a1d5e", "#3d2670", "#56327f", "#7a4592", "#a070b8", "#d0b0e0"] },
+      "mark-x": { "role": "secondary", "displayName": "Petal X", "tonalRamp": ["#b84d9c", "#d462a8", "#f08cc0", "#f6a8d4", "#ffc4e0", "#ffd6f0", "#ffe6f6", "#fff0f8"] },
+      "mark-x-glow": { "role": "secondary", "displayName": "Hot Petal Glow", "tonalRamp": ["#561d68", "#76287c", "#963690", "#b84d9c", "#d462a8", "#f08cc0", "#f6a8d4", "#ffc4e0"] },
+      "mark-o": { "role": "secondary", "displayName": "Moonlit Sky O", "tonalRamp": ["#123a5c", "#1c5480", "#2a70a4", "#3f8ec8", "#6fc4ff", "#9fe1ff", "#c4eeff", "#e6f8ff"] },
+      "mark-o-glow": { "role": "secondary", "displayName": "Sky Glow", "tonalRamp": ["#0c2a48", "#123a5c", "#1c5480", "#2a70a4", "#3f8ec8", "#6fc4ff", "#9fe1ff", "#c4eeff"] },
+      "glass": { "role": "neutral", "displayName": "Indigo Glass", "canonical": "rgb(18 12 50 / 0.58)" },
+      "well": { "role": "neutral", "displayName": "Well", "canonical": "rgb(8 5 30 / 0.55)" },
+      "edge": { "role": "neutral", "displayName": "Pink Edge", "canonical": "rgb(240 170 220 / 0.3)" },
+      "rule": { "role": "neutral", "displayName": "Grid Rule", "canonical": "rgb(240 200 240 / 0.45)" }
+    },
+    "typographyMeta": {
+      "title": { "displayName": "Title", "purpose": "End-of-round hint pill." },
+      "action": { "displayName": "Action", "purpose": "Play, the only button label." },
+      "body": { "displayName": "Body", "purpose": "Setup fieldset legends." },
+      "label": { "displayName": "Label", "purpose": "Segmented switch options." }
+    },
+    "shadows": [
+      { "name": "pane", "value": "0 0 0 2px rgb(240 170 220 / 0.3), 0 30px 60px rgb(0 0 0 / 0.35)", "purpose": "Every glass panel and the board." },
+      { "name": "well-hairline", "value": "inset 0 0 0 1px rgb(240 200 240 / 0.18)", "purpose": "Recessed tiles and switch track." },
+      { "name": "selected-glow", "value": "inset 0 0 0 2px #f6c9e6, 0 0 24px rgb(240 140 200 / 0.35)", "purpose": "A chosen mark tile." },
+      { "name": "action-glow", "value": "0 6px 28px rgb(240 140 200 / 0.4)", "purpose": "Play at rest; 36px at 0.6 on hover." },
+      { "name": "cell-hover", "value": "inset 0 0 28px rgb(240 140 200 / 0.22)", "purpose": "Open cells on the player's turn." },
+      { "name": "win-x", "value": "0 0 0 2px rgb(255 214 240 / 0.7), 0 0 44px rgb(240 140 192 / 0.35), 0 30px 60px rgb(0 0 0 / 0.35)", "purpose": "Board edge after X wins." },
+      { "name": "win-o", "value": "0 0 0 2px rgb(159 225 255 / 0.65), 0 0 44px rgb(111 196 255 / 0.3), 0 30px 60px rgb(0 0 0 / 0.35)", "purpose": "Board edge after O wins." },
+      { "name": "draw", "value": "0 0 0 2px rgb(240 170 220 / 0.55), 0 0 40px rgb(240 140 200 / 0.25), 0 30px 60px rgb(0 0 0 / 0.35)", "purpose": "Board edge after a draw." },
+      { "name": "mark-glow", "value": "drop-shadow(0 0 6px <mark-glow>)", "purpose": "Filter on every X and O stroke." }
+    ],
+    "motion": [
+      { "name": "state", "value": "0.3s", "purpose": "Hover, selection and fill changes." },
+      { "name": "choreography", "value": "0.45s ease", "purpose": "Panel leaves (fade + 8px drop), board fades in with 0.15s delay, mark draw (ease-out, X second stroke +0.18s)." },
+      { "name": "strike", "value": "0.6s ease-out 0.3s", "purpose": "Winning line draws through the three." },
+      { "name": "end-light", "value": "0.8s ease", "purpose": "Marks dim, edge glows, hint rises." },
+      { "name": "idle-hint", "value": "3500ms", "purpose": "Pointer stillness before the replay hint appears." },
+      { "name": "scene", "value": "wall-clock", "purpose": "Wind left to right with gusts on player moves; star flare (1.6s) on computer moves; shooting star (1.3s) at round end and every 9s." },
+      { "name": "reduced-motion", "value": "0.15s transitions; 1.2s brighten", "purpose": "Animations collapse, scene holds still, reactions brighten the glow layer." }
+    ],
+    "breakpoints": [
+      { "name": "portrait", "value": "max-aspect-ratio: 11/10" },
+      { "name": "narrow", "value": "max-width: 380px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Play Button",
+      "kind": "button",
+      "refersTo": "button-play",
+      "description": "The only button: full-width glowing Blossom pill.",
+      "html": "<button class=\"ds-play\">Play</button>",
+      "css": ".ds-play { width: 100%; border: 0; border-radius: 999px; padding: 14px; background: #f6c9e6; color: #1b1040; font: 800 18px Nunito, ui-rounded, system-ui, sans-serif; box-shadow: 0 6px 28px rgb(240 140 200 / 0.4); cursor: pointer; transition: box-shadow 0.3s, background 0.3s; } .ds-play:hover { background: #fbdcef; box-shadow: 0 6px 36px rgb(240 140 200 / 0.6); } .ds-play:focus-visible { outline: 2px solid #f6c9e6; outline-offset: 3px; }"
+    },
+    {
+      "name": "Glass Panel",
+      "kind": "card",
+      "refersTo": "panel-glass",
+      "description": "Frosted indigo pane set into the scene; holds setup.",
+      "html": "<div class=\"ds-glass\"><p class=\"ds-glass-legend\">Who plays first?</p></div>",
+      "css": ".ds-glass { width: 300px; padding: 34px 32px 30px; border-radius: 14px; background: rgb(18 12 50 / 0.58); backdrop-filter: blur(8px); box-shadow: 0 0 0 2px rgb(240 170 220 / 0.3), 0 30px 60px rgb(0 0 0 / 0.35); color: #fbeaff; font: 700 17px Nunito, ui-rounded, system-ui, sans-serif; } .ds-glass-legend { margin: 0; }"
+    },
+    {
+      "name": "Mark Tiles",
+      "kind": "chip",
+      "refersTo": "mark-tile",
+      "description": "Radio tiles for choosing X or O; selection is light, not fill.",
+      "html": "<div class=\"ds-tiles\"><label class=\"ds-tile\"><input type=\"radio\" name=\"ds-p\" checked><svg viewBox=\"0 0 100 100\"><path class=\"ds-x\" d=\"M18 18 L82 82\"/><path class=\"ds-x\" d=\"M82 18 L18 82\"/></svg></label><label class=\"ds-tile\"><input type=\"radio\" name=\"ds-p\"><svg viewBox=\"0 0 100 100\"><circle class=\"ds-o\" cx=\"50\" cy=\"50\" r=\"34\"/></svg></label></div>",
+      "css": ".ds-tiles { display: flex; gap: 14px; width: 300px; } .ds-tile { position: relative; flex: 1; height: 110px; border-radius: 14px; background: rgb(8 5 30 / 0.55); box-shadow: inset 0 0 0 1px rgb(240 200 240 / 0.18); opacity: 0.6; cursor: pointer; transition: box-shadow 0.3s, opacity 0.3s; } .ds-tile input { position: absolute; opacity: 0; } .ds-tile:hover { opacity: 0.85; } .ds-tile:has(:checked) { opacity: 1; box-shadow: inset 0 0 0 2px #f6c9e6, 0 0 24px rgb(240 140 200 / 0.35); } .ds-tile:has(:focus-visible) { outline: 2px solid #f6c9e6; outline-offset: 3px; } .ds-tile svg { position: absolute; inset: 22%; overflow: visible; } .ds-x, .ds-o { fill: none; stroke-width: 9; stroke-linecap: round; } .ds-x { stroke: #ffd6f0; filter: drop-shadow(0 0 6px #f08cc0); } .ds-o { stroke: #9fe1ff; filter: drop-shadow(0 0 6px #6fc4ff); }"
+    },
+    {
+      "name": "Segmented Switch",
+      "kind": "input",
+      "refersTo": "switch-option",
+      "description": "Recessed two-option radio switch; the chosen option fills with Blossom.",
+      "html": "<div class=\"ds-switch\"><label><input type=\"radio\" name=\"ds-t\" checked>I start first</label><label><input type=\"radio\" name=\"ds-t\">Opponent starts first</label></div>",
+      "css": ".ds-switch { display: flex; width: 300px; padding: 4px; border-radius: 12px; background: rgb(8 5 30 / 0.55); box-shadow: inset 0 0 0 1px rgb(240 200 240 / 0.18); } .ds-switch label { display: grid; flex: 1; place-items: center; min-height: 48px; padding: 10px 8px; border-radius: 9px; color: #d9c2ee; font: 700 16px/1.2 Nunito, ui-rounded, system-ui, sans-serif; text-align: center; text-wrap: balance; cursor: pointer; transition: background 0.3s, color 0.3s; } .ds-switch input { position: absolute; opacity: 0; } .ds-switch label:hover { color: #fbeaff; } .ds-switch label:has(:checked) { background: #f6c9e6; color: #1b1040; } .ds-switch label:has(:focus-visible) { outline: 2px solid #f6c9e6; outline-offset: 3px; }"
+    },
+    {
+      "name": "Board",
+      "kind": "custom",
+      "refersTo": "board-cell",
+      "description": "3x3 glass pane divided only by four inset rules; open cells glow on hover.",
+      "html": "<div class=\"ds-board\"><button class=\"ds-cell\"></button><button class=\"ds-cell\"></button><button class=\"ds-cell\"></button><button class=\"ds-cell\"></button><button class=\"ds-cell\"></button><button class=\"ds-cell\"></button><button class=\"ds-cell\"></button><button class=\"ds-cell\"></button><button class=\"ds-cell\"></button></div>",
+      "css": ".ds-board { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); width: 300px; height: 300px; border-radius: 14px; background: rgb(18 12 50 / 0.58); backdrop-filter: blur(8px); box-shadow: 0 0 0 2px rgb(240 170 220 / 0.3), 0 30px 60px rgb(0 0 0 / 0.35); } .ds-cell { position: relative; border: 0; border-radius: 10px; background: transparent; cursor: pointer; transition: background 0.3s, box-shadow 0.3s; } .ds-cell:nth-child(-n+6)::after, .ds-cell:not(:nth-child(3n))::before { content: ''; position: absolute; border-radius: 2px; background: rgb(240 200 240 / 0.45); } .ds-cell:nth-child(-n+6)::after { left: 12%; right: 12%; bottom: -1px; height: 2px; } .ds-cell:not(:nth-child(3n))::before { top: 12%; bottom: 12%; right: -1px; width: 2px; } .ds-cell:hover, .ds-cell:focus-visible { background: rgb(246 201 230 / 0.07); box-shadow: inset 0 0 28px rgb(240 140 200 / 0.22); } .ds-cell:focus-visible { outline: 2px solid #f6c9e6; outline-offset: -8px; }"
+    },
+    {
+      "name": "Replay Hint",
+      "kind": "chip",
+      "refersTo": "hint-pill",
+      "description": "Pill that rises to straddle the board's bottom edge after the round.",
+      "html": "<span class=\"ds-hint\">Tap to play again</span>",
+      "css": ".ds-hint { display: inline-block; padding: 10px 20px; border-radius: 999px; background: rgb(18 12 50 / 0.72); color: #fbeaff; font: 700 20px Nunito, ui-rounded, system-ui, sans-serif; box-shadow: 0 0 0 2px rgb(240 170 220 / 0.3); transition: opacity 0.8s ease, translate 0.8s ease; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Glass on Blossom Hill",
+    "overview": "Every surface is a small night scene: a 360×225 pixel-art diorama scaled up with hard pixel edges. It has a violet sky in Bayer-dithered bands, a crescent moon, a dark hill, and a bent trunk under a ragged magenta blossom mass. The interface does not sit on a page. It is a pane of frosted indigo glass set into the scene at a fixed spot relative to the tree, and the scene stays put behind it from setup to game.\n\nTwo materials meet on purpose. The world is coarse, dithered pixel art. The UI is smooth: rounded Nunito, soft corners, glowing vector marks. Neither borrows from the other. The scene is alive but quiet. Wind always blows left to right, stars twinkle on wall-clock time, and the scene answers play: a gust for the player's move, a star flare for the computer's, a shooting star at the round's end.\n\nThe density is low and calm. One panel or one board, nothing else on screen, no header and no visible title.",
+    "keyCharacteristics": [
+      "Pixel-art night scene (360×225, `image-rendering: pixelated`) covering the viewport as a 16:10 stage",
+      "Frosted indigo glass panes with a thin pink edge ring and a soft drop shadow",
+      "Rounded heavy Nunito (700 base, 800 for the action) on dark glass",
+      "Two glowing mark colours, pink X and sky-blue O, drawn as smooth round-capped strokes",
+      "Light tells state: glows on selection, hover and the round's end, not colour fills or badges"
+    ],
+    "rules": [
+      { "name": "The One Pink Rule", "body": "Blossom is the only filled accent in the UI. Anything the player can choose or press either becomes Blossom when chosen or is Blossom already. There is never a second action colour.", "section": "colors" },
+      { "name": "The Marks Own Their Colours Rule", "body": "Pink X and sky-blue O appear only on marks, the strike line and the matching win glow. They never colour buttons or text.", "section": "colors" },
+      { "name": "The Heavy Base Rule", "body": "The document weight is 700. Nothing is set lighter, and 800 is reserved for the single action.", "section": "typography" },
+      { "name": "The Light Not Ink Rule", "body": "State is shown with glow and opacity: a tile at 0.6 opacity rises to 1, marks dim to 0.35 at the round's end, and the edge glows. Shadows are always soft and blurred.", "section": "elevation" }
+    ],
+    "dos": [
+      "**Do** set every UI element on glass over the scene, positioned in stage coordinates so it holds its place relative to the tree.",
+      "**Do** keep the scene at 360×225 with pixelated scaling and Bayer dithering for gradients.",
+      "**Do** keep UI type, corners and marks smooth: Nunito at 700+ and round-capped vector strokes with a 6px glow.",
+      "**Do** use Blossom for every selected, pressed and focused state, with Blossom Ink on top.",
+      "**Do** answer player and computer actions through the scene (gust, star flare, shooting star) and give a reduced-motion brightening equivalent."
+    ],
+    "donts": [
+      "**Don't** place UI on an opaque card, a blank page or a white grid. The scene is always visible through the glass.",
+      "**Don't** add a visible header or page title above the scene.",
+      "**Don't** introduce a second filled accent, or use the mark colours for buttons or text.",
+      "**Don't** use hard offset shadows or solid borders for depth. Use the pane ring, inset hairlines and blurred glow.",
+      "**Don't** antialias or smooth the scene, and don't fill UI with scene colours."
+    ]
+  }
+}

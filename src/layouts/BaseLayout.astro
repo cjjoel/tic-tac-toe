@@ -1,5 +1,11 @@
 ---
 import "../styles/global.css";
+
+interface Props {
+  title?: string;
+}
+
+const { title = "Tic Tac Toe" } = Astro.props;
 ---
 
 <!doctype html>
@@ -7,16 +13,31 @@ import "../styles/global.css";
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tic Tac Toe</title>
+    <meta name="theme-color" content="#0b0a2e" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href={`${import.meta.env.BASE_URL}favicon.svg`}
+    />
+    <title>{title}</title>
   </head>
   <body>
-    <header class="flex h-20 items-center justify-center bg-[#4338ca] text-white">
-      <h1 class="text-3xl">
-        <a href={import.meta.env.BASE_URL}>Tic Tac Toe</a>
-      </h1>
-    </header>
-    <main class="container mx-auto mt-12 flex flex-col items-center px-5 sm:mt-28">
+    <div class="scene" aria-hidden="true">
+      <canvas id="glow" width="360" height="225"></canvas>
+      <canvas id="scene" width="360" height="225"></canvas>
+    </div>
+    <main class="stage">
+      <h1 class="sr-only">Tic Tac Toe</h1>
       <slot />
     </main>
-  </body>
+  <!-- impeccable-live-start -->
+<script is:inline src="http://localhost:8400/live.js?token=0e614519-9583-468f-9805-7794021dad19"></script>
+<!-- impeccable-live-end -->
+</body>
 </html>
+
+<script>
+  import { getScene } from "../scripts/scene";
+
+  getScene();
+</script>

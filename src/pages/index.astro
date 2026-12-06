@@ -1,4 +1,5 @@
 ---
+import Mark from "../components/Mark.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
@@ -6,59 +7,75 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   <form
     id="setup"
     action={`${import.meta.env.BASE_URL}game`}
-    class="w-full rounded-md border border-gray-200 p-4 shadow-md sm:w-2/3 lg:w-1/3"
+    class="setup glass"
   >
-    <label for="turn" class="block text-sm font-medium text-gray-700">
-      Who plays first?
-    </label>
-    <select
-      id="turn"
-      name="turn"
-      class="mb-8 block w-full rounded-md border border-gray-500 bg-white px-3 py-2 shadow-sm"
-    >
-      <option value="player">I start first</option>
-      <option value="computer">Opponent starts first</option>
-    </select>
-    <label for="player" class="block text-sm font-medium text-gray-700">
-      Choose your character
-    </label>
-    <select
-      id="player"
-      name="player"
-      class="mb-8 block w-full rounded-md border border-gray-500 bg-white px-3 py-2 shadow-sm"
-    >
-      <option>X</option>
-      <option>O</option>
-    </select>
-    <div class="flex flex-wrap gap-1">
-      <button
-        type="submit"
-        class="w-20 rounded-md border border-gray-200 bg-[#4f46e5] py-2 text-white shadow-sm"
-      >
-        Play
-      </button>
-      <button
-        type="reset"
-        class="w-20 rounded-md border border-gray-200 py-2 shadow-sm"
-      >
-        Reset
-      </button>
-    </div>
+    <fieldset>
+      <legend>Choose your character</legend>
+      <div class="tiles">
+        <label class="tile">
+          <input class="sr-only" type="radio" name="player" value="X" checked />
+          <span class="sr-only">X</span>
+          <Mark mark="X" />
+        </label>
+        <label class="tile">
+          <input class="sr-only" type="radio" name="player" value="O" />
+          <span class="sr-only">O</span>
+          <Mark mark="O" />
+        </label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Who plays first?</legend>
+      <div class="switch">
+        <label>
+          <input
+            class="sr-only"
+            type="radio"
+            name="turn"
+            value="player"
+            checked
+          />
+          I start first
+        </label>
+        <label>
+          <input class="sr-only" type="radio" name="turn" value="computer" />
+          Opponent starts first
+        </label>
+      </div>
+    </fieldset>
+    <button type="submit" class="play">
+      Play
+    </button>
   </form>
+  <div class="board glass" aria-hidden="true">
+    {Array.from({ length: 9 }, () => (
+      <div class="cell" />
+    ))}
+  </div>
 </BaseLayout>
 
 <script>
   import { createGame, saveGame, storageKey } from "../lib/game";
+  import { getScene } from "../scripts/scene";
 
   const form = document.querySelector<HTMLFormElement>("#setup")!;
-  window.addEventListener("pageshow", () =>
-    sessionStorage.removeItem(storageKey),
-  );
+  const stage = form.parentElement!;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  window.addEventListener("pageshow", () => {
+    sessionStorage.removeItem(storageKey);
+    stage.classList.remove("leaving");
+  });
+  form.addEventListener("change", () => getScene().gust(0.5));
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const choices = new FormData(form);
     const player = choices.get("player") === "O" ? "O" : "X";
     saveGame(createGame(player, choices.get("turn") === "computer"));
-    window.location.assign(form.action);
+    stage.classList.add("leaving");
+    setTimeout(
+      () => window.location.assign(form.action),
+      reducedMotion.matches ? 150 : 600,
+    );
   });
 </script>

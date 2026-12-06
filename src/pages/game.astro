@@ -1,70 +1,184 @@
 ---
+import Mark from "../components/Mark.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout>
+<BaseLayout title="Tic Tac Toe: your round">
   <div
     id="board"
     role="group"
     aria-label="Tic Tac Toe board"
-    class="grid w-full max-w-62 grid-cols-3 gap-0.5 border-2 border-black bg-black"
+    class="board glass"
   >
     {Array.from({ length: 9 }, (_, index) => (
       <button
         type="button"
-        disabled
+        class="cell"
+        aria-disabled="true"
         aria-label={`Square ${index + 1}, empty`}
-        class="aspect-square min-w-0 bg-white text-4xl focus-visible:z-10"
-      ></button>
+      />
     ))}
-  </div>
-  <div class="pt-6 text-center text-2xl">
-    <span id="result" role="status"></span>
-    <a id="replay" href={import.meta.env.BASE_URL} class="underline" hidden>
-      Try again.
+    <a id="restart" class="restart" href={import.meta.env.BASE_URL} hidden>
+      <span class="hint">Tap to play again</span>
     </a>
   </div>
+  <p id="status" class="sr-only" role="status"></p>
+  <template id="mark-X">
+    <Mark mark="X" />
+  </template>
+  <template id="mark-O">
+    <Mark mark="O" />
+  </template>
 </BaseLayout>
 
 <script>
+  import { opponent, winner, winningLine, type Mark } from "../lib/board";
   import { loadGame, playTurn, result, saveGame, type Game } from "../lib/game";
+  import { getScene } from "../scripts/scene";
 
-  const squares = document.querySelectorAll<HTMLButtonElement>("#board button");
-  const message = document.querySelector<HTMLElement>("#result")!;
-  const replay = document.querySelector<HTMLAnchorElement>("#replay")!;
+  const scene = getScene();
+  const board = document.querySelector<HTMLElement>("#board")!;
+  const squares = [...board.querySelectorAll<HTMLButtonElement>(".cell")];
+  const restart = document.querySelector<HTMLAnchorElement>("#restart")!;
+  const status = document.querySelector<HTMLElement>("#status")!;
+  const computerDelay = matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? 250
+    : 750;
   let game: Game | null;
+  let busy = false;
+  let idleTimer = 0;
 
-  function render(match: Game) {
-    const outcome = result(match.board);
+  function markSvg(mark: Mark) {
+    const template = document.querySelector<HTMLTemplateElement>(
+      `#mark-${mark}`,
+    )!;
+    return template.content.firstElementChild!.cloneNode(true) as SVGElement;
+  }
+
+  function place(index: number, mark: Mark, animate: boolean) {
+    const square = squares[index];
+    const svg = markSvg(mark);
+    if (animate) svg.classList.add("draw");
+    square.replaceChildren(svg);
+    square.setAttribute("aria-label", `Square ${index + 1}, ${mark}`);
+  }
+
+  function setTurn(playable: boolean) {
+    busy = !playable;
+    board.classList.toggle("busy", busy);
     squares.forEach((square, index) => {
-      const mark = match.board[index];
-      square.textContent = mark ?? "";
-      square.disabled = mark !== null || Boolean(outcome);
-      square.setAttribute(
-        "aria-label",
-        `Square ${index + 1}, ${mark ?? "empty"}`,
-      );
+      const open = playable && game?.board[index] === null;
+      square.setAttribute("aria-disabled", String(!open));
     });
-    message.textContent = outcome;
-    replay.hidden = !outcome;
+  }
+
+  function strike(match: Game) {
+    const line = winningLine(match.board);
+    if (!line) return;
+    const centre = (index: number) => [
+      (index % 3) + 0.5,
+      Math.floor(index / 3) + 0.5,
+    ];
+    const [x1, y1] = centre(line[0]);
+    const [x2, y2] = centre(line[2]);
+    const length = Math.hypot(x2 - x1, y2 - y1);
+    const reach = 0.32 / length;
+    const svgNs = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNs, "svg");
+    svg.setAttribute("class", "strike");
+    svg.setAttribute("viewBox", "0 0 3 3");
+    svg.setAttribute("aria-hidden", "true");
+    const stroke = document.createElementNS(svgNs, "line");
+    stroke.setAttribute("class", `mark-${board.dataset.winner?.toLowerCase()}`);
+    stroke.setAttribute("x1", String(x1 - (x2 - x1) * reach));
+    stroke.setAttribute("y1", String(y1 - (y2 - y1) * reach));
+    stroke.setAttribute("x2", String(x2 + (x2 - x1) * reach));
+    stroke.setAttribute("y2", String(y2 + (y2 - y1) * reach));
+    stroke.setAttribute("pathLength", "1");
+    stroke.setAttribute("stroke-linecap", "round");
+    svg.append(stroke);
+    board.insertBefore(svg, restart);
+  }
+
+  function outcome(match: Game) {
+    const won = winner(match.board);
+    if (!won) return "It's a draw.";
+    return won === match.player ? "You win!" : "The computer wins.";
+  }
+
+  function waitForIdle() {
+    clearTimeout(idleTimer);
+    restart.classList.remove("idle");
+    idleTimer = window.setTimeout(() => restart.classList.add("idle"), 3500);
+  }
+
+  function finish(match: Game, live: boolean) {
+    setTurn(false);
+    board.dataset.winner = winner(match.board) ?? "";
+    board.classList.add("over");
+    strike(match);
+    restart.hidden = false;
+    status.textContent = `${outcome(match)} Activate the board to play again.`;
+    if (live) {
+      scene.shootingStar();
+      restart.focus({ preventScroll: true });
+    }
+    waitForIdle();
+    board.addEventListener("pointermove", waitForIdle);
   }
 
   function restore() {
     game = loadGame();
-    if (game) render(game);
-    else window.location.replace(import.meta.env.BASE_URL);
+    if (!game) {
+      window.location.replace(import.meta.env.BASE_URL);
+      return;
+    }
+    game.board.forEach((mark, index) => {
+      if (mark) place(index, mark, false);
+    });
+    if (result(game.board)) finish(game, false);
+    else {
+      setTurn(true);
+      status.textContent = `You are ${game.player}. Your turn.`;
+    }
   }
 
   squares.forEach((square, index) => {
     square.addEventListener("click", () => {
-      if (!game) return;
-      playTurn(game, index);
-      saveGame(game);
-      render(game);
+      if (!game || busy || game.board[index] !== null || result(game.board)) {
+        return;
+      }
+      const match = game;
+      const before = [...match.board];
+      playTurn(match, index);
+      saveGame(match);
+      const reply = match.board.findIndex(
+        (mark, position) => position !== index && mark !== before[position],
+      );
+
+      place(index, match.player, true);
+      scene.gust();
+      setTurn(false);
+      status.textContent = `You played ${match.player} in square ${index + 1}.`;
+      if (reply === -1) {
+        finish(match, true);
+        return;
+      }
+      setTimeout(() => {
+        place(reply, opponent(match.player), true);
+        scene.flare();
+        if (result(match.board)) {
+          finish(match, true);
+        } else {
+          setTurn(true);
+          status.textContent = `The computer played ${opponent(match.player)} in square ${reply + 1}. Your turn.`;
+        }
+      }, computerDelay);
     });
   });
+
   restore();
   window.addEventListener("pageshow", (event) => {
-    if (event.persisted) restore();
+    if (event.persisted) window.location.reload();
   });
 </script>

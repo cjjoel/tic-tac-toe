@@ -1,0 +1,25 @@
+---
+interface Props {
+  mark: "X" | "O";
+}
+
+const { mark } = Astro.props;
+---
+
+<svg viewBox="0 0 100 100" aria-hidden="true">
+  {mark === "X" ? (
+    <>
+      <path class="mark mark-x" pathLength="1" d="M18 18 L82 82" />
+      <path class="mark mark-x" pathLength="1" d="M82 18 L18 82" />
+    </>
+  ) : (
+    <circle
+      class="mark mark-o"
+      pathLength="1"
+      transform="rotate(-90 50 50)"
+      cx="50"
+      cy="50"
+      r="34"
+    />
+  )}
+</svg>
