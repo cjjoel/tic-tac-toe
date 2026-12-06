@@ -42,30 +42,13 @@
   --mark-x-glow: #f08cc0;
   --mark-o: #9fe1ff;
   --mark-o-glow: #6fc4ff;
-  --glass: rgb(18 12 50 / 0.58);
-  --well: rgb(8 5 30 / 0.55);
+  --glass: rgb(18 12 50 / 0.2);
+  --well: rgb(8 5 30 / 0.3);
   --edge: rgb(240 170 220 / 0.3);
   --rule: rgb(240 200 240 / 0.45);
   --drop: 0 30px 60px rgb(0 0 0 / 0.35);
   --radius: 14px;
-
-  /* The scene is a 16:10 stage that covers the viewport. Its box drives
-     where the panel and board sit, so they stay put relative to the tree. */
-  --sw: max(100vw, 160dvh);
-  --sh: calc(var(--sw) * 0.625);
-  --sx: calc((100vw - var(--sw)) / 2);
-  --sy: calc((100dvh - var(--sh)) / 2);
-  --board: clamp(280px, calc(var(--sw) * 0.25), 440px);
-}
-
-/* Portrait: the tree crops into the top and the panel sits below it. */
-@media (max-aspect-ratio: 11/10) {
-  :root {
-    --sw: min(220vw, 130dvh);
-    --sx: calc(40vw - var(--sw) * 0.278);
-    --sy: calc(var(--sh) * -0.2);
-    --board: min(calc(100vw - 48px), 400px);
-  }
+  --board: min(calc(100vw - 48px), 420px);
 }
 
 html {
@@ -86,63 +69,34 @@ html {
   outline-offset: 3px;
 }
 
-/* ---------- scene ---------- */
+/* ---------- night sky ---------- */
 
-.scene {
+/* The scene is a 16:10 picture that covers the viewport. On tall screens it
+   anchors toward its right side so the moon stays in view. */
+.sky {
   position: fixed;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  /* Below the canvas (portrait), the hill's ground keeps going. */
-  background: var(--ground-tile, none) repeat-y var(--sx) var(--sy) / var(--sw)
-    calc(var(--sw) * 0.125);
-  image-rendering: pixelated;
 }
 
-.scene canvas {
+.sky svg {
+  --w: max(100vw, 160dvh);
   position: absolute;
-  left: var(--sx);
-  top: var(--sy);
-  width: var(--sw);
-  height: var(--sh);
-  image-rendering: pixelated;
+  left: calc((100vw - var(--w)) * 0.88);
+  top: calc((100dvh - var(--w) * 0.625) / 2);
+  width: var(--w);
+  height: calc(var(--w) * 0.625);
 }
 
-.scene #glow {
-  filter: blur(calc(var(--sw) * 0.018)) saturate(1.2);
-  opacity: 0.4;
-  mix-blend-mode: screen;
-}
-
-/* Reduced motion: reactions are a brief brightening instead of movement. */
-.scene #glow.react {
-  animation: brighten 1.2s ease-out;
-}
-
-@keyframes brighten {
-  30% {
-    opacity: 0.75;
-  }
-}
-
-/* ---------- stage: where the panel and board sit ---------- */
+/* ---------- stage: the panel and board, centred ---------- */
 
 .stage {
-  position: absolute;
-  left: calc(var(--sx) + var(--sw) * 0.5556);
-  top: calc(var(--sy) + var(--sh) * 0.2667);
+  position: relative;
   display: grid;
-  padding-bottom: 40px;
-}
-
-@media (max-aspect-ratio: 11/10) {
-  .stage {
-    position: relative;
-    left: auto;
-    top: auto;
-    justify-items: center;
-    padding: calc(var(--sy) + var(--sh) * 0.78) 24px 40px;
-  }
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px;
 }
 
 .stage > * {
@@ -152,7 +106,6 @@ html {
 .glass {
   border-radius: var(--radius);
   background: var(--glass);
-  backdrop-filter: blur(8px);
   box-shadow:
     0 0 0 2px var(--edge),
     var(--drop);
@@ -482,10 +435,6 @@ html {
     animation-delay: 0s !important;
     transition-duration: 0.15s !important;
     transition-delay: 0s !important;
-  }
-
-  .scene #glow.react {
-    animation-duration: 1.2s !important;
   }
 
   .setup {

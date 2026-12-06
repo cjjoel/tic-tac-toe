@@ -1,0 +1,141 @@
+---
+// The night scene behind every page: a violet sky with stars, a crescent
+// moon, a distant ridge and a hill. It's a static SVG built at render time,
+// so the browser paints it once and never redraws it.
+
+const W = 360;
+const H = 225;
+const horizon = 176;
+
+let seed = 11;
+const rand = () => {
+  seed = (seed * 16807) % 2147483647;
+  return (seed - 1) / 2147483646;
+};
+
+const round = (n: number) => Math.round(n * 100) / 100;
+
+function profile(curve: (x: number) => number) {
+  const points = [];
+  for (let x = 0; x <= W; x += 3) points.push(`${x},${round(curve(x))}`);
+  const edge = `M${points.join(" L")}`;
+  return { edge, shape: `${edge} L${W},${H} L0,${H} Z` };
+}
+
+const ridge = profile(
+  (x) =>
+    170 - Math.abs(Math.sin(x * 0.016 + 2)) * 10 - Math.sin(x * 0.05 + 2) * 2.5,
+);
+const hill = profile(
+  (x) => 178 + Math.sin(x * 0.018 + 1.2) * 4 + Math.sin(x * 0.05) * 1.5,
+);
+
+const sky = [
+  "#0b0a2e",
+  "#120f3c",
+  "#1c164d",
+  "#2a1d5e",
+  "#3d2670",
+  "#56327f",
+  "#7a4592",
+];
+
+const stars = Array.from({ length: 140 }, () => {
+  const x = round(rand() * W);
+  const y = round(rand() * 150);
+  const brightness = 0.35 + rand() * 0.6;
+  const big = rand() > 0.94;
+  return { x, y, brightness, big };
+});
+
+const moon = { x: 300, y: 40, r: 13 };
+---
+
+<div class="sky" aria-hidden="true">
+  <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+    <defs>
+      <linearGradient
+        id="sky"
+        gradientUnits="userSpaceOnUse"
+        x1="0"
+        y1="0"
+        x2="0"
+        y2={horizon}
+      >
+        {sky.map((colour, index) => (
+          <stop offset={index / (sky.length - 1)} stop-color={colour} />
+        ))}
+      </linearGradient>
+      <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#1b1645" />
+        <stop offset="0.35" stop-color="#120f33" />
+      </linearGradient>
+      <radialGradient id="moon-glow">
+        <stop offset="0" stop-color="#f6d9f0" stop-opacity="0.22" />
+        <stop offset="1" stop-color="#f6d9f0" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="star-glow">
+        <stop offset="0" stop-color="#fff4fd" />
+        <stop offset="0.3" stop-color="#fbeaff" stop-opacity="0.6" />
+        <stop offset="1" stop-color="#f08cc0" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient
+        id="horizon-glow"
+        cx="0.5"
+        cy="1"
+        r="0.7"
+        gradientTransform="translate(0 0.5) scale(1 0.5)"
+      >
+        <stop offset="0" stop-color="#b84d9c" stop-opacity="0.35" />
+        <stop offset="1" stop-color="#b84d9c" stop-opacity="0" />
+      </radialGradient>
+      <mask id="crescent">
+        <circle cx={moon.x} cy={moon.y} r={moon.r} fill="#fff" />
+        <circle
+          cx={moon.x + moon.r * 0.45}
+          cy={moon.y - moon.r * 0.2}
+          r={moon.r * 0.85}
+          fill="#000"
+        />
+      </mask>
+    </defs>
+
+    <rect width={W} height={H} fill="url(#sky)" />
+    <rect y={horizon - 70} width={W} height="80" fill="url(#horizon-glow)" />
+
+    {stars.map((star) =>
+      star.big ? (
+        <circle
+          cx={star.x}
+          cy={star.y}
+          r="2.2"
+          fill="url(#star-glow)"
+          opacity={star.brightness}
+        />
+      ) : (
+        <circle
+          cx={star.x}
+          cy={star.y}
+          r="0.45"
+          fill="#fbeaff"
+          opacity={star.brightness}
+        />
+      ),
+    )}
+
+    <circle cx={moon.x} cy={moon.y} r={moon.r * 3.2} fill="url(#moon-glow)" />
+    <circle
+      cx={moon.x}
+      cy={moon.y}
+      r={moon.r - 0.6}
+      fill="#f6d9f0"
+      stroke="#c79ad8"
+      stroke-width="1.2"
+      mask="url(#crescent)"
+    />
+
+    <path d={ridge.shape} fill="#2c1f62" />
+    <path d={hill.shape} fill="url(#hill)" />
+    <path d={hill.edge} fill="none" stroke="#2a2160" stroke-width="0.8" />
+  </svg>
+</div>

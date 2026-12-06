@@ -56,7 +56,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 <script>
   import { createGame, saveGame, storageKey } from "../lib/game";
-  import { getScene } from "../scripts/scene";
 
   const form = document.querySelector<HTMLFormElement>("#setup")!;
   const stage = form.parentElement!;
@@ -66,7 +65,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     sessionStorage.removeItem(storageKey);
     stage.classList.remove("leaving");
   });
-  form.addEventListener("change", () => getScene().gust(0.5));
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const choices = new FormData(form);
