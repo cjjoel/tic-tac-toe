@@ -13,12 +13,12 @@ export function chooseComputerMove(
   board: readonly Cell[],
   computer: Mark,
 ): number | undefined {
-  let x = 0;
-  let o = 0;
+  let xBits = 0;
+  let oBits = 0;
   for (let position = 0; position < board.length; position++) {
-    if (board[position] === "X") x |= 1 << position;
-    else if (board[position] === "O") o |= 1 << position;
+    if (board[position] === "X") xBits |= 1 << position;
+    else if (board[position] === "O") oBits |= 1 << position;
   }
-  const position = choose_computer_move(x, o, computer === "X" ? 0 : 1);
+  const position = choose_computer_move(xBits, oBits, computer === "X" ? 0 : 1);
   return position === -1 ? undefined : position;
 }
