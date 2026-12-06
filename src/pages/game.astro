@@ -44,7 +44,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     : 750;
   let game: Game | null;
   let busy = false;
-  let idleTimer = 0;
 
   function markSvg(mark: Mark) {
     const template = document.querySelector<HTMLTemplateElement>(
@@ -104,12 +103,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     return won === match.player ? "You win!" : "The computer wins.";
   }
 
-  function waitForIdle() {
-    clearTimeout(idleTimer);
-    restart.classList.remove("idle");
-    idleTimer = window.setTimeout(() => restart.classList.add("idle"), 3500);
-  }
-
   function finish(match: Game, live: boolean) {
     setTurn(false);
     board.dataset.winner = winner(match.board) ?? "";
@@ -120,8 +113,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
     if (live) {
       restart.focus({ preventScroll: true });
     }
-    waitForIdle();
-    board.addEventListener("pointermove", waitForIdle);
   }
 
   function restore() {
