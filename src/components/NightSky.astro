@@ -1,7 +1,6 @@
 ---
 // The night scene behind every page: a violet sky with stars, a crescent
-// moon, a distant ridge and a hill. It's an SVG built at render time; the
-// only motion is a CSS twinkle on some of the stars.
+// moon, a distant ridge and a hill. It's an SVG built at render time.
 
 const W = 360;
 const H = 225;
@@ -58,6 +57,8 @@ const stars = Array.from({ length: 140 }, () => {
 });
 
 const moon = { x: 300, y: 40, r: 13 };
+
+const streak = 24;
 ---
 
 <div class="sky" aria-hidden="true">
@@ -88,6 +89,17 @@ const moon = { x: 300, y: 40, r: 13 };
         <stop offset="0.3" stop-color="#fbeaff" stop-opacity="0.6" />
         <stop offset="1" stop-color="#f08cc0" stop-opacity="0" />
       </radialGradient>
+      <linearGradient
+        id="streak"
+        gradientUnits="userSpaceOnUse"
+        x1={-streak}
+        y1="0"
+        x2="0"
+        y2="0"
+      >
+        <stop offset="0" stop-color="#f08cc0" stop-opacity="0" />
+        <stop offset="1" stop-color="#fff4fd" />
+      </linearGradient>
       <radialGradient
         id="horizon-glow"
         cx="0.5"
@@ -136,6 +148,25 @@ const moon = { x: 300, y: 40, r: 13 };
       ),
     )}
 
+    <g
+      class="shooting-star"
+      opacity="0"
+      data-moon={`${moon.x} ${moon.y} ${moon.r}`}
+    >
+      <g class="heading">
+        <line
+          x1={-streak}
+          y1="0"
+          x2="0"
+          y2="0"
+          stroke="url(#streak)"
+          stroke-width="0.6"
+          stroke-linecap="round"
+        />
+        <circle r="0.6" fill="#fff4fd" />
+      </g>
+    </g>
+
     <circle cx={moon.x} cy={moon.y} r={moon.r * 3.2} fill="url(#moon-glow)" />
     <circle
       cx={moon.x}
@@ -152,3 +183,81 @@ const moon = { x: 300, y: 40, r: 13 };
     <path d={hill.edge} fill="none" stroke="#2a2160" stroke-width="0.8" />
   </svg>
 </div>
+
+<script>
+  const star = document.querySelector<SVGGElement>(".shooting-star");
+  const heading = star?.querySelector<SVGGElement>(".heading");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  let timer: number | undefined;
+
+  const between = (min: number, max: number) =>
+    min + Math.random() * (max - min);
+
+  function schedule(min: number, max: number) {
+    clearTimeout(timer);
+    timer = window.setTimeout(shoot, between(min, max) * 1000);
+  }
+
+  function view(svg: SVGSVGElement) {
+    const toScene = svg.getScreenCTM()?.inverse();
+    if (!toScene) return null;
+    const topLeft = new DOMPoint(0, 0).matrixTransform(toScene);
+    const bottomRight = new DOMPoint(innerWidth, innerHeight).matrixTransform(
+      toScene,
+    );
+    return {
+      left: Math.max(0, topLeft.x),
+      right: Math.min(svg.viewBox.baseVal.width, bottomRight.x),
+      top: Math.max(0, topLeft.y),
+    };
+  }
+
+  function flight(svg: SVGSVGElement, moon: number[]) {
+    const area = view(svg);
+    if (!area) return null;
+    const [moonX, moonY, moonR] = moon;
+    const clearOfMoon = (x: number, y: number) =>
+      Math.hypot(x - moonX, y - moonY) > moonR + 10;
+
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const angle = between(140, 165);
+      const distance = between(55, 85);
+      const dx = Math.cos((angle * Math.PI) / 180) * distance;
+      const dy = Math.sin((angle * Math.PI) / 180) * distance;
+      const x = between(area.left - dx * 0.6, area.right - 4);
+      const y = between(area.top + 6, area.top + 70);
+      const path = [0, 0.25, 0.5, 0.75, 1].map((t) => [x + dx * t, y + dy * t]);
+      if (path.every(([px, py]) => clearOfMoon(px, py))) {
+        return { x, y, dx, dy, angle };
+      }
+    }
+    return null;
+  }
+
+  function shoot() {
+    schedule(15, 40);
+    if (!star || !heading || calm.matches) return;
+    const moon = (star.dataset.moon ?? "").split(" ").map(Number);
+    const path = flight(star.ownerSVGElement!, moon);
+    if (!path) return;
+
+    const { x, y, dx, dy, angle } = path;
+    heading.setAttribute("transform", `rotate(${angle})`);
+    star.animate(
+      [
+        { transform: `translate(${x}px, ${y}px)`, opacity: 0 },
+        { opacity: 1, offset: 0.15 },
+        { opacity: 1, offset: 0.6 },
+        { transform: `translate(${x + dx}px, ${y + dy}px)`, opacity: 0 },
+      ],
+      { duration: between(800, 1200), easing: "ease-in" },
+    );
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) clearTimeout(timer);
+    else schedule(5, 20);
+  });
+
+  if (!document.hidden) schedule(5, 20);
+</script>
