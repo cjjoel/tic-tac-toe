@@ -5,7 +5,7 @@ import { defineConfig } from "astro/config";
 // https://astro.build/config
 export default defineConfig({
   site: "https://cjjoel.github.io",
-  base: "/tic-tac-toe/",
+  base: "/tic-tac-toe",
   vite: {
     plugins: [tailwindcss()],
   },
