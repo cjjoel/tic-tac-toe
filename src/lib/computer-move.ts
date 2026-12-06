@@ -1,41 +1,24 @@
-import { type Cell, type Mark, isFull, opponent, winner } from "./board";
+import init from "../../computer-move-wasm/target/wasm32-unknown-unknown/release/computer_move.wasm?init";
+import type { Cell, Mark } from "./board";
 
-interface ScoredMove {
-  position: number;
-  score: number;
+interface ComputerMoveExports {
+  choose_computer_move(x: number, o: number, computer: number): number;
 }
 
-// A faithful port of the Rails ComputerMoveService: O always maximizes and X
-// always minimizes, scores ignore depth, and among equally scored moves the
-// highest index wins.
+const instance = await init({});
+const { choose_computer_move } =
+  instance.exports as unknown as ComputerMoveExports;
+
 export function chooseComputerMove(
   board: readonly Cell[],
   computer: Mark,
 ): number | undefined {
-  return bestMove([...board], computer)?.position;
-}
-
-function bestMove(board: Cell[], turn: Mark): ScoredMove | undefined {
-  let best: ScoredMove | undefined;
+  let x = 0;
+  let o = 0;
   for (let position = 0; position < board.length; position++) {
-    if (board[position] !== null) continue;
-    board[position] = turn;
-    const score = minimax(board, opponent(turn));
-    board[position] = null;
-    if (
-      best === undefined ||
-      (turn === "O" ? score >= best.score : score <= best.score)
-    ) {
-      best = { position, score };
-    }
+    if (board[position] === "X") x |= 1 << position;
+    else if (board[position] === "O") o |= 1 << position;
   }
-  return best;
-}
-
-function minimax(board: Cell[], turn: Mark): number {
-  const won = winner(board);
-  if (won === "O") return 10;
-  if (won === "X") return -10;
-  if (isFull(board)) return 0;
-  return bestMove(board, turn)!.score;
+  const position = choose_computer_move(x, o, computer === "X" ? 0 : 1);
+  return position === -1 ? undefined : position;
 }

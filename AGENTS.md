@@ -1,10 +1,13 @@
 ## Development
 
-When starting the dev server, use background mode:
+When starting the dev server, build the WASM first, then use background mode:
 
 ```
+npm run build:wasm
 astro dev --background
 ```
+
+The WASM is not rebuilt while the dev server runs. After changing the Rust code in `computer-move-wasm/`, run `npm run build:wasm` again.
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 

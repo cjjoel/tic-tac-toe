@@ -6,17 +6,19 @@
     "node": ">=22.23.4"
   },
   "scripts": {
+    "predev": "npm run build:wasm",
     "dev": "astro dev",
+    "prebuild": "npm run build:wasm",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
     "lint": "eslint .",
     "format": "eslint . --fix && prettier --write .",
     "format:check": "prettier --check .",
+    "pretest": "npm run build:wasm",
     "test": "vitest run",
     "check": "astro check",
-    "build:wasm": "cd computer-move-wasm && cargo build --release --target wasm32-unknown-unknown",
-    "bench": "npm run build:wasm && vitest bench --run --reporter=verbose"
+    "build:wasm": "cd computer-move-wasm && cargo build --release --target wasm32-unknown-unknown"
   },
   "dependencies": {
     "astro": "^7.4.14"
@@ -34,7 +36,6 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
-    "vite": "^8.4.1",
     "vitest": "^5.1.2"
   }
 }
