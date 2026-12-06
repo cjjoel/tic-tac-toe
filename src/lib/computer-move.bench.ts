@@ -32,19 +32,21 @@ async function bundleTypeScriptComputerMove(): Promise<ChooseComputerMove> {
   return module.chooseComputerMove;
 }
 
-const chooseComputerMove = await bundleTypeScriptComputerMove();
-const bytes = await readFile(wasmPath);
-const chooseWasmComputerMove = await loadWasmComputerMove(bytes);
+const empty: readonly Cell[] = Array<Cell>(9).fill(null);
 
-function reachablePositions(): Cell[][] {
+const chooseComputerMove = await bundleTypeScriptComputerMove();
+const wasmBytes = await readFile(wasmPath);
+const chooseWasmComputerMove = await loadWasmComputerMove(wasmBytes);
+
+function reachableBoards(): Cell[][] {
   const visited = new Set<string>();
-  const boards = new Map<string, Cell[]>();
+  const found = new Map<string, Cell[]>();
   const visit = (board: Cell[], turn: Mark) => {
     if (winner(board) || isFull(board)) return;
     const key = board.map((cell) => cell ?? "-").join("");
     if (visited.has(key + turn)) return;
     visited.add(key + turn);
-    boards.set(key, [...board]);
+    found.set(key, [...board]);
     for (let position = 0; position < board.length; position++) {
       if (board[position] !== null) continue;
       board[position] = turn;
@@ -52,14 +54,14 @@ function reachablePositions(): Cell[][] {
       board[position] = null;
     }
   };
-  visit(Array<Cell>(9).fill(null), "X");
-  visit(Array<Cell>(9).fill(null), "O");
-  return [...boards.values()];
+  visit([...empty], "X");
+  visit([...empty], "O");
+  return [...found.values()];
 }
 
-const positions = reachablePositions();
+const boards = reachableBoards();
 
-for (const board of positions) {
+for (const board of boards) {
   for (const computer of ["X", "O"] as const) {
     const expected = chooseComputerMove(board, computer);
     const actual = chooseWasmComputerMove(board, computer);
@@ -71,11 +73,10 @@ for (const board of positions) {
   }
 }
 
-const empty = Array<Cell>(9).fill(null);
 const center: Cell[] = [null, null, null, null, "X", null, null, null, null];
 const corner: Cell[] = ["X", null, null, null, null, null, null, null, null];
 
-function compare(
+function compareTypeScriptAndWasm(
   name: string,
   run: (choose: ChooseComputerMove) => void,
   options: BenchRunOptions = {},
@@ -89,18 +90,22 @@ function compare(
   });
 }
 
-compare("empty board, computer plays X", (choose) => choose(empty, "X"));
-compare("empty board, computer plays O", (choose) => choose(empty, "O"));
-compare("player took the center, computer plays O", (choose) =>
+compareTypeScriptAndWasm("empty board, computer plays X", (choose) =>
+  choose(empty, "X"),
+);
+compareTypeScriptAndWasm("empty board, computer plays O", (choose) =>
+  choose(empty, "O"),
+);
+compareTypeScriptAndWasm("player took the center, computer plays O", (choose) =>
   choose(center, "O"),
 );
-compare("player took a corner, computer plays O", (choose) =>
+compareTypeScriptAndWasm("player took a corner, computer plays O", (choose) =>
   choose(corner, "O"),
 );
-compare(
-  `every reachable position (${positions.length})`,
+compareTypeScriptAndWasm(
+  `every reachable position (${boards.length})`,
   (choose) => {
-    for (const board of positions) {
+    for (const board of boards) {
       choose(board, "X");
       choose(board, "O");
     }
@@ -108,18 +113,18 @@ compare(
   { iterations: 10, time: 0 },
 );
 
-const compiled = await WebAssembly.compile(bytes);
+const compiled = await WebAssembly.compile(wasmBytes);
 
 test("WASM startup", async ({ bench }) => {
   await bench.compare(
     bench("compile", async () => {
-      await WebAssembly.compile(bytes);
+      await WebAssembly.compile(wasmBytes);
     }),
     bench("instantiate", async () => {
       await WebAssembly.instantiate(compiled);
     }),
     bench("load (compile + instantiate)", async () => {
-      await loadWasmComputerMove(bytes);
+      await loadWasmComputerMove(wasmBytes);
     }),
   );
 });

@@ -76,9 +76,9 @@ fn best_move(board: Board, turn: Mark) -> Option<ScoredMove> {
         let score = minimax(board.place(position, turn), turn.opponent());
         let better = match &best {
             None => true,
-            Some(best) => match turn {
-                Mark::O => score >= best.score,
-                Mark::X => score <= best.score,
+            Some(current) => match turn {
+                Mark::O => score >= current.score,
+                Mark::X => score <= current.score,
             },
         };
         if better {
