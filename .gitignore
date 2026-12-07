@@ -23,6 +23,9 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 PRODUCT.md
+DESIGN.md
+AGENTS.md
+CLAUDE.md
 .impeccable
 
 # rust build output
